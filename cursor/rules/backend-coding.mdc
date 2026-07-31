@@ -1,0 +1,53 @@
+---
+description: PlanWith Backend(Spring Boot) 헥사고날·인증·저장소 규칙
+globs: "**/*backend*/**","**/src/main/java/**","**/src/test/java/**","**/build.gradle","**/compose.dependencies.yml","**/application*.yml"
+alwaysApply: true
+---
+
+# PlanWith Backend Rules
+
+전문: `coding-conventions/BACKEND_CODING_RULES.md`
+
+## 스택
+
+`planwith-backend` / `com.planwith.backend` / Java 21 / Boot 4.0.7 / Cloud 2025.1.2 / Gradle Groovy / MVC `:8080` / `/api/v1` / UTC
+
+## 금지
+
+- WebFlux, OpenFeign
+- OAuth2 Resource Server, JWT/Access Token 검증 Filter, URL 접근제어 SecurityFilterChain
+- Gateway와 동일한 CORS (CORS는 `local-direct`만)
+- Domain → Spring/JPA/Mongo/Redis/Kafka/Eureka 의존
+- Controller → Repository 직접 호출, Entity를 API 응답으로 반환
+- Refresh Token을 JSON/URL/로그/Kafka에 포함, 평문 비밀번호 저장·로그
+- 개별 리포에 최종 통합 Compose 생성
+
+## 필수 구조
+
+- 헥사고날: `adapter → application → domain` (auth/system/user/plan/payment/realtime)
+- Eureka Client → `planwith-discovery`, test profile에서 Eureka off
+- Crypto + OAuth2 JOSE만 (비밀번호 해시, RS256 JWT 발급, JWKS)
+- Refresh: SecureRandom + Redis 해시 + Rotation/Family/재사용 시 Family 폐기 + HttpOnly Cookie
+- Gateway Trust: `X-Gateway-Internal-Token` (`GatewayTrustInterceptor`), Context Resolver 사용
+- 저장소: MySQL(정형) / Mongo(골격) / Redis(세션·티켓) / Kafka(`EventEnvelope`)
+- SSE: `SseEmitter`, ticket 1회용 Redis
+- 응답: `ApiResponse<T>` + `@RestControllerAdvice`
+
+## 인증 API
+
+```
+POST /api/v1/auth/signup|login|refresh|logout|logout-all
+GET  /oauth2/jwks
+```
+
+로그인·Refresh 동일 응답(Access Token만 body, Refresh는 Cookie).
+
+## 검증
+
+```
+./gradlew clean test
+./gradlew clean build
+docker compose -f compose.dependencies.yml config
+```
+
+기본 테스트는 Docker/외부 인프라 없이 통과. Testcontainers는 별도 task.

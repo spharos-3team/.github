@@ -1,0 +1,50 @@
+---
+description: PlanWith Git Convention (branch, commit, issue, PR)
+alwaysApply: true
+---
+
+# PlanWith Git Convention
+
+규칙 전문: 워크스페이스 `git-conventions/GIT_CONVENTION.md`
+
+Issue/PR 템플릿은 **개별 리포에 넣지 않는다.**  
+조직 리포 `spharos-3team/.github` 기본값으로 적용한다.
+
+## 작업 전제
+
+- 모든 작업은 Issue 생성 후 진행
+- 한 브랜치 = 한 이슈
+
+## Branch
+
+```
+{type}/#{issue-number}-{description}
+```
+
+타입: `feat` | `fix` | `hotfix` | `refactor` | `docs` | `chore` | `test` | `release`
+
+예: `feat/#15-meeting-create`
+
+## Commit
+
+```
+<type>: <subject>
+
+<body>
+
+<footer>
+```
+
+- subject 50자 이내, 마침표 금지
+- footer 예: `Closes #15`
+- 타입: `feat` | `fix` | `docs` | `style` | `refactor` | `test` | `chore` | `design` | `rename` | `remove`
+
+## Issue / PR 제목
+
+- Issue: `[Feature] 모임 생성 API 구현`
+- PR: `[Feat] 모임 생성 API 구현 (#15)`
+
+## AI 작업 시
+
+- 브랜치·커밋·PR을 위 형식에 맞출 것
+- gateway/discovery 등 서비스 리포에 `.github` / 컨벤션 파일을 새로 만들지 말 것
