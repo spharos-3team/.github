@@ -1,0 +1,57 @@
+---
+description: PlanWith Frontend(Next.js) 인증·API·SSE 규칙
+globs: "**/*frontend*/**","**/src/app/**","**/src/features/**","**/src/lib/**","**/src/components/**","**/package.json","**/next.config.*"
+alwaysApply: true
+---
+
+# PlanWith Frontend Rules
+
+전문: `coding-conventions/FRONTEND_CODING_RULES.md`
+
+## 스택
+
+`planwith-frontend` / Next.js App Router / React / TypeScript Strict / npm / `:3000`  
+Eureka·Spring Cloud·Backend 직접 URL·Discovery URL 금지.  
+`Frontend → Gateway → Backend` only.
+
+## 환경변수
+
+```
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000   # 브라우저
+API_INTERNAL_BASE_URL=http://gateway:8000        # Next 서버
+```
+
+금지: `localhost:8080`, `backend:8080`, `lb://planwith-backend`, `localhost:8761`  
+`NEXT_PUBLIC_*`는 build 시점 고정 가능 → README 명시.
+
+## 구조·타입
+
+- Atomic Design (`components/{atoms,molecules,organisms,templates}`) + `features/*`
+- `any` 금지. API 타입: `ApiResponse<T>`, `TokenResponse` (login=refresh)
+- API Client: `src/lib/api/{api-client,authenticated-fetch,api-error,types}.ts`
+
+## 인증
+
+- Access Token: 메모리만 (storage/cookie/URL/console 금지)
+- Refresh Token: HttpOnly Cookie만, `credentials: "include"`
+- AuthProvider: `initializing|authenticated|unauthenticated`, 시작 시 Refresh 1회(Single-flight)
+- 401 → 공유 Refresh Promise → 원 요청 1회 재시도, Refresh 자체는 자동 refresh 제외, 무한 재시도 금지
+- `/dashboard`는 Client Guard. 실제 보안은 Gateway. Build 시 Gateway 호출 금지
+
+## SSE
+
+- Demo EventSource는 Gateway base URL만 사용
+- 사용자 스트림: Ticket API → `?ticket=` (Access Token을 EventSource URL에 넣지 않음)
+- Unmount 시 `close()`, 중복 연결 금지
+
+## 검증
+
+```
+npm ci
+npm run lint
+npm run type-check
+npm run test
+npm run build
+```
+
+Gateway/Backend 없이도 test·build 통과. 개별 리포에 통합 Compose 금지.
