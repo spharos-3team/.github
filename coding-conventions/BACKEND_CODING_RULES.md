@@ -70,7 +70,8 @@ Discovery Service ID: planwith-discovery
 환경변수:
 
 ```
-EUREKA_DEFAULT_ZONE=http://localhost:8761/eureka/
+EUREKA_DEFAULT_ZONE=http://discovery:8761/eureka/
+EUREKA_CLIENT_ENABLED=true
 EUREKA_INSTANCE_ID=
 ```
 
@@ -79,10 +80,11 @@ EUREKA_INSTANCE_ID=
 ```yaml
 eureka:
   client:
+    enabled: ${EUREKA_CLIENT_ENABLED:true}
     register-with-eureka: true
     fetch-registry: true
-    service-url:
-      defaultZone: ${EUREKA_DEFAULT_ZONE:http://localhost:8761/eureka/}
+    serviceUrl:
+      defaultZone: "${EUREKA_DEFAULT_ZONE:http://discovery:8761/eureka/}"
 ```
 
 - Test Profile에서는 Eureka를 비활성화한다.
